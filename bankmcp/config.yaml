@@ -1,0 +1,18 @@
+name: BankMCP
+version: "0.1.16"
+slug: bankmcp
+description: Serveur MCP en lecture seule pour vos comptes bancaires (Enable Banking)
+arch:
+  - amd64
+  - aarch64
+init: false
+ports:
+  8080/tcp: 8080
+ports_description:
+  8080/tcp: Interface de configuration et serveur MCP
+map:
+  - data:rw
+options:
+  base_url: ""
+schema:
+  base_url: url
