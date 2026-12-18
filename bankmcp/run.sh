@@ -1,22 +1,25 @@
 #!/bin/sh
-set -e
+# VERSION DE DIAGNOSTIC (temporaire) : affiche le contenu de l'image au lieu de lancer le serveur.
 
-# Home Assistant écrit les options de l'add-on dans /data/options.json
 BASE_URL="$(node -e 'const o = require("/data/options.json"); process.stdout.write(o.base_url || "")')"
-
 if [ -z "$BASE_URL" ]; then
-  echo "ERREUR : l'option base_url est vide. Renseignez l'adresse publique HTTPS dans la configuration de l'add-on." >&2
+  echo "ERREUR : renseignez base_url dans la configuration de l'add-on." >&2
   exit 1
 fi
 
-export BASE_URL
-export DATA_DIR=/data
-export BIND_HOST=0.0.0.0
+echo "===== PWD et dossiers racine ====="
+pwd
+ls -la /
+echo "===== Dossiers candidats ====="
+ls -la /app /usr/src/app /home/node 2>/dev/null
+echo "===== docker-entrypoint.sh ====="
+cat /docker-entrypoint.sh 2>/dev/null || echo "(absent)"
+echo "===== package.json trouvés ====="
+for f in $(find / -maxdepth 3 -name package.json -not -path '*/node_modules/*' 2>/dev/null); do
+  echo "--- $f"
+  cat "$f"
+done
+echo "===== FIN DU DIAGNOSTIC ====="
 
-# Le README du projet (https://github.com/noskillish/bankmcp) indique que Node 24 exécute
-# le TypeScript directement (pas de dossier dist/). Le point d'entrée d'hébergement est src/server.ts.
-# [À VÉRIFIER] Confirmez le chemin de travail (WORKDIR) et l'entrypoint réel de l'image :
-#   docker inspect ghcr.io/noskillish/bankmcp:0.1.16 --format '{{.Config.Entrypoint}} {{.Config.Cmd}} {{.Config.WorkingDir}}'
-# Le fichier docker-entrypoint.sh de l'image est probablement le point d'entrée idéal :
-# remplacez la ligne ci-dessous par « exec /docker-entrypoint.sh » si c'est le cas.
-exec node src/server.ts
+# Garde le conteneur vivant pour laisser le temps de lire les journaux
+sleep 3600
